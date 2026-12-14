@@ -10,11 +10,11 @@
 
 **Unconditional theorem.** Every perfect number $N$ (even or odd) satisfies
 
-$$\operatorname{rad}(N)^{122} \le 2^{100049} N^{73}, \qquad \frac{73}{122} = \frac{3}{5} - \frac{1}{610},$$
+$$\mathrm{rad}(N)^{122} \le 2^{100049} N^{73}, \qquad \frac{73}{122} = \frac{3}{5} - \frac{1}{610},$$
 
-where $\operatorname{rad}(N) = \prod_{p \mid N} p$ is the product of the distinct prime divisors of $N$.
+where $\mathrm{rad}(N) = \prod_{p \mid N} p$ is the product of the distinct prime divisors of $N$.
 
-This improves the previous unconditional exponents in $\operatorname{rad}(N) \ll N^{\beta}$ and crosses the threshold $\beta = 3/5$:
+This improves the previous unconditional exponents in $\mathrm{rad}(N) \ll N^{\beta}$ and crosses the threshold $\beta = 3/5$:
 
 | Reference | Unconditional exponent $\beta$ | Rounded to 5 decimal places |
 | :--- | :--- | ---: |
@@ -27,11 +27,11 @@ This improves the previous unconditional exponents in $\operatorname{rad}(N) \ll
 
 ## Proof Overview
 
-Even perfect numbers and odd perfect numbers with Euler exponent $\alpha > 1$ already satisfy $\operatorname{rad}(N)^2 < 8N$. In the remaining case let $P$ be the set of prime divisors of $N$ other than the Euler prime $q$. Then $N = q \prod_{p \in P} p^{e_p}$ with each $e_p \ge 2$ even. Setting $D = \prod_{p \in P} p^{3e_p - 5}$, the core estimate is
+Even perfect numbers and odd perfect numbers with Euler exponent $\alpha > 1$ already satisfy $\mathrm{rad}(N)^2 < 8N$. In the remaining case let $P$ be the set of prime divisors of $N$ other than the Euler prime $q$. Then $N = q \prod_{p \in P} p^{e_p}$ with each $e_p \ge 2$ even. Setting $D = \prod_{p \in P} p^{3e_p - 5}$, the core estimate is
 
 $$q^{49} < 2^{100049} D^{24}.$$
 
-Since $24(3e - 5) \le 73e - 122$ for every even $e \ge 2$, multiplying by $q^{73} \prod_{p \in P} p^{122}$ yields $\operatorname{rad}(N)^{122} \le 2^{100049} N^{73}$.
+Since $24(3e - 5) \le 73e - 122$ for every even $e \ge 2$, multiplying by $q^{73} \prod_{p \in P} p^{122}$ yields $\mathrm{rad}(N)^{122} \le 2^{100049} N^{73}$.
 
 The manuscript proves the bound up to an absolute constant via subsequential logarithmic limits, while the Lean 4 formalization carries explicit integer-logarithm rounding bounds at finite $N$ throughout.
 
