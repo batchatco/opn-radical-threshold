@@ -1,9 +1,10 @@
 # A Radical Bound Below Three Fifths for Perfect Numbers
 
 [![Verify Lean 4 Proofs](https://github.com/batchatco/opn-radical-threshold/actions/workflows/verify.yml/badge.svg)](https://github.com/batchatco/opn-radical-threshold/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25171201.svg)](https://doi.org/10.5281/zenodo.25171201)
 
 **Author:** Bradley Arthur Taylor (ORCID: [0009-0006-5164-4676](https://orcid.org/0009-0006-5164-4676))  
-**Manuscript:** [PDF (`paper/main.pdf`)](paper/main.pdf) · [LaTeX source (`paper/main.tex`)](paper/main.tex)  
+**Manuscript (v1.0.0):** [Zenodo Preprint v1.0.0 (DOI: 10.5281/zenodo.25171202)](https://zenodo.org/records/25171202) · [All versions (Concept DOI: 10.5281/zenodo.25171201)](https://doi.org/10.5281/zenodo.25171201) · [local PDF](paper/main.pdf) ([`paper/main.tex`](paper/main.tex))  
 **Lean 4 Formalization:** [`lean/RadicalThreshold.lean`](lean/RadicalThreshold.lean) · [`lean/AxiomAudit.lean`](lean/AxiomAudit.lean) · [`lean/SHA256SUMS`](lean/SHA256SUMS)
 
 ## Main Theorem
@@ -77,6 +78,21 @@ make -C paper clean
 # Or with a local pdfLaTeX installation (with newpx fonts)
 make -C paper local
 make -C paper clean
+```
+
+## Citation
+
+```bibtex
+@misc{Taylor2026OPNRadicalThreshold,
+  author       = {Taylor, Bradley Arthur},
+  title        = {A radical bound below three fifths for perfect numbers},
+  month        = dec,
+  year         = 2026,
+  version      = {1.0.0},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25171201},
+  url          = {https://doi.org/10.5281/zenodo.25171201}
+}
 ```
 
 ## Provenance and AI Disclosure
