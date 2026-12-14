@@ -1,0 +1,318 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage{amsmath,newpxtext,newpxmath}
+\usepackage{booktabs,microtype,fancyhdr,titlesec,xcolor}
+\definecolor{accent}{HTML}{195963}
+\definecolor{ink}{HTML}{192934}
+\definecolor{muted}{HTML}{475F6A}
+\usepackage[colorlinks,linkcolor=accent,urlcolor=accent,citecolor=accent,pdfencoding=auto,
+  pdftitle={A radical bound below three fifths for perfect numbers},
+  pdfauthor={Bradley Arthur Taylor},
+  pdfsubject={Number Theory; Formal Verification},
+  pdfkeywords={perfect numbers, odd perfect numbers, radical, abc conjecture, Lean 4}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}Perfect numbers}
+\fancyhead[R]{\small\sffamily\color{muted}A radical bound below three fifths}
+\fancyfoot[L]{\footnotesize\sffamily\color{muted}Bradley Arthur Taylor\quad $\cdot$\quad 13 December 2026}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\titleformat{\section}{\sffamily\large\bfseries\color{accent}}{}{0pt}{}
+\titleformat{\subsection}{\sffamily\normalsize\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{11pt plus 3pt minus 2pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt plus 3pt minus 1pt}{2pt}
+\newcommand\papertitle[1]{{\sffamily\bfseries\fontsize{20pt}{24pt}\selectfont
+  \color{ink}\raggedright #1\par}\vspace{6pt}}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1.5em}
+\widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
+\raggedbottom
+
+\newcommand{\Ra}{\operatorname{rad}}
+\newcommand{\sig}{\sigma}
+\newcommand{\cc}{\mathcal C}
+\newcommand{\w}{\mathrm w}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\hd}[1]{{\sffamily\bfseries\color{accent}#1}\enspace}
+\newcommand{\lem}[2]{\par\hd{Lemma #1.}\emph{#2}\par\nopagebreak}
+\newcommand{\pf}{\textit{Proof.}\enspace}
+
+\begin{document}
+
+\papertitle{A radical bound below three fifths\\for perfect numbers}
+
+{\sffamily\normalsize\color{ink}\textbf{Bradley Arthur Taylor}}\\
+{\small\sffamily\color{muted}Independent researcher\quad $\cdot$\quad 13 December 2026}\par\vspace{8pt}
+
+{\small
+\noindent\hd{Abstract.}
+We prove unconditionally that there is an absolute constant $C$ such that every perfect number $N$ satisfies $\Ra(N)^{122}\le C N^{73}$, where $\Ra(N)=\prod_{p\mid N}p$ is the radical of $N$ and $73/122 = 3/5 - 1/610$. This improves the previous unconditional exponents $17/26$ of Luca and Pomerance (2010), $2/3$ of Acquaah and Konyagin (2012), and $9/14$ of Klurman (2016), and crosses the threshold $3/5$. Assuming the rational $abc$ conjecture, it follows as a conditional corollary (outside the formalization) that every fixed squarefree homogeneous binary quintic $f\in\mathbb{Z}[X,Y]$ takes perfect values at only finitely many coprime integer pairs; for coprime inputs this extends the argument of Klurman's Proposition~2.6 from degree $6$ to degree $5$. The unconditional radical bound is formally machine-checked in Lean~4 (\texttt{v4.34.1} with Mathlib) with explicit constant $C = 2^{100049}$ across $19$ modules ($310$ source lemma and theorem statements; $673$ audited kernel declarations, including $596$ theorem-kind constants), using only Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) and replayed by \texttt{leanchecker}.
+
+\vspace{3pt}
+\noindent{\sffamily\footnotesize\color{muted}\textbf{MSC 2020:} 11A25, 11Y70, 68V20.\qquad \textbf{Keywords:} perfect numbers, odd perfect numbers, radical, $abc$ conjecture, formal verification, Lean~4.}
+}\par\vspace{6pt}
+\noindent\rule{\textwidth}{0.35pt}\par\vspace{4pt}
+
+\hd{Theorem.} There is an absolute constant $C$ such that every perfect number $N$ satisfies
+\[
+            \boxed{\displaystyle\quad \Ra(N)^{122}\le C N^{73}.\quad}                 \tag{1}
+\]
+Here $\Ra(N)=\prod_{p\mid N}p$ and $73/122=3/5-1/610$. The formal proof gives $C=2^{100049}$. Under the rational $abc$ conjecture this implies that every fixed squarefree binary quintic with integer coefficients takes perfect values at only finitely many coprime integer pairs.
+
+Luca and Pomerance \cite{LP} established the unconditional bound $\Ra(N)\le 2 N^{17/26}$, Acquaah and Konyagin \cite{AK} gave a short proof with exponent $2/3$, and Klurman \cite[Proposition 2.1]{K} improved the exponent to $9/14$ and discussed $5/8$ in Remark~2.2. Our starting point is Klurman's method of tracing the primes that supply the Euler prime through the divisor sums of other components. Three facts do most of the work. An unfinished list of such components has to receive a contribution from outside. The larger of two square suppliers has a strong restriction when it divides $q+1$. Two consecutive double supplies followed by a divisor of $q+1$ give a second, different restriction.
+
+\section{1. Reduction to one exponent}
+
+An even perfect number $N=2^{j-1}(2^j-1)$ has $\Ra(N)^2<8N$. By Euler's theorem an odd one has the form $q^\alpha M^2$ with $q$ prime, $\alpha\equiv q\equiv1\bmod4$ and $(q,M)=1$. If $\alpha>1$, then $\Ra(N)^2\le N$. Hence write
+\[
+              N=q\prod_{p\mid M}p^{e_p},\qquad e_p\ge2\text{ even}.
+\]
+We call a component $p^{e_p}$ a \emph{square component} if $e_p=2$ and a \emph{higher power} if $e_p\ge 4$; for brevity we also refer to the prime $p$ itself as a \emph{square} (or a \emph{square supplier}) when $e_p=2$. We prove
+\[
+            q^{49}\ll \prod_{p\mid M}p^{24(3e_p-5)}.                             \tag{2}
+\]
+This gives (1) because $73e-122\ge24(3e-5)$ for $e\ge2$. All implied constants are absolute.
+
+Let $F(x)=x^2+x+1$. Say that $r$ supplies a copy of $p$ if $p\mid\sigma(r^{e_r})$, counting copies with multiplicity and setting $e_q=1$. In diagrams we write $p\leftarrow r,s$ when the two copies of a square come from $r,s$, allowing $r=s$. We use
+\[
+       (q+1)\prod_{p\mid M}\sigma(p^{e_p})=2N,\qquad
+       \prod_{r\mid N}\frac{\sigma(r^{e_r})}{r^{e_r}}=2 .                           \tag{3}
+\]
+No prime supplies itself. Each square $x$ sends the prime factors of $F(x)$, and a prime other than $3$ receiving one of these factors is $1\bmod3$, by the order of $x$ modulo that prime.
+
+\section{2. The cost outside a partial list}
+
+Give a non-special prime $r$ the multiplicative cost $c(r)=r^{3e_r-5}$. A square costs $r$. A higher power costs at least $r^{7e_r/4}$. We first give an estimate that avoids following a long chain of individual supplies.
+
+\lem{1}{Suppose there is a higher power. Mark $q$ and any set of squares. Suppose all copies of all marked primes outside a nonempty subset $U$ of the marked primes are already supplied by marked primes. Then}
+\[
+                         \prod_{r\ {\rm unmarked}} c(r)\ \ge\
+                                       \tfrac12 \min_{u\in U} u .                   \tag{4}
+\]
+\pf For every unmarked prime define
+\[
+                    c^*(r)=c(r)\frac{\sigma(r^{e_r})}{r^{e_r}} .
+\]
+Their product is at most twice the product in (4). Put $m=\min U$. We show that the product of the $c^*$ is at least $m$ by induction on the number of unmarked squares.
+
+There must be a contribution from outside to some $u\in U$. Otherwise the product $L$ of the full marked components divides $\sigma(L)$ by (3). Since $L>1$ is a proper divisor of $N$, we have $1<\sigma(L)/L<2$, impossible. Let the contributing prime be $r$. For a higher power $c^*(r)\ge\sigma(r^{e_r})\ge u$, as required. For a square $r$, we have $u\le F(r)$ and $c^*(r)=F(r)/r$. Add $r$ to the marks and use $U\cup\{r\}$ as the unfinished set. The induction hypothesis applies because a higher power remains unmarked. The original product is at least
+\[
+                    \frac{F(r)}r \min(m,r)\ge m .
+\]
+This also proves the starting case with no unmarked squares.\fin
+
+We need the hypothesis of Lemma 1 only when $q$ is large and some square $p$ supplying $q$ is itself supplied by a square. Then $p\equiv1\bmod3$, so $3\mid N$. If every non-special component were a square, $3$ would force $13$, then $13$ would force $61$, and $61$ would force $97$, since
+\[
+     F(3)=13,\qquad F(13)=3\cdot61,\qquad F(61)=3\cdot13\cdot97.
+\]
+For $q>97$ the last three primes would each supply $3$, contradicting $3^2\parallel N$.
+
+\subsection{Logarithmic notation}
+
+If (2) fails, take a sequence on which its left side divided by its right side tends to infinity. Thus $q\to\infty$ and
+\[
+            J=\sum_{r\mid M}(3e_r-5)\log_q r<49/24.                               \tag{5}
+\]
+We pass to subsequences in each of a finite number of alternatives. For any fixed list of primes in the argument take limits of their bounded logarithms to base $q$. The word \emph{weight} means this limit for a prime. A square of weight $B$ has limiting cost $B$ in the sum (5). Higher powers have limiting cost at least $7/4$ times their full logarithmic size. We write $W$ for the limiting cost outside the current list. In particular all limiting lower bounds for $J$ must be at most $49/24$. The one equality case will be treated with constants.
+
+\section{3. Rules for tracing square suppliers}
+
+The product formula (3) gives a capacity rule. A component of limiting full logarithmic size $D$ can supply copies of total weight at most $D$, with repetitions counted. The same holds for a collection of components, since its product of abundancy ratios is at most two. A collection supplying total weight $D$ costs at least $D/2$ outside the Euler component.
+
+If distinct squares $x,y$, with $x<y$, both supply $p$, then $p\mid(y-x)(y+x+1)$, so $y\ge(p-1)/2$. The larger has weight at least that of $p$, while the smaller has at least half that weight. If a single square $y$ supplies $p$ twice, $F(y)\ge3p^2$ since $F(y)$ is odd and strictly between consecutive squares.
+
+\hd{Three consequences of Lemma 1.} Mark $q$ and a set of squares. Let the unfinished set consist of squares. By (4), $W$ is at least their smallest weight.
+\begin{enumerate}
+\item If an unfinished vertex of weight $B$ receives a copy from outside and all other unfinished vertices have weight at least $B/2$, then $W\ge B$. Indeed a higher supplier or two outside suppliers cost at least $B$. For a single outside square, mark it as well. It costs at least $B/2$, and the new unfinished weights are all at least $B/2$.
+\item More generally the same proof gives $W\ge B/2+\min(B/2,D)$ if the other unfinished weights are at least $D$.
+\item If a single unfinished vertex of weight $B$ receives both copies from outside, $W\ge3B/2$. For distinct squares this follows from the root separation above. A higher power costs at least $7B/4$. A single square supplying twice costs at least $B$ and leaves itself unfinished, so (4) adds at least $B$.
+\end{enumerate}
+
+\lem{2}{If distinct primes $x,y$ supply each other as squares, then}
+\[
+                          F(x)+F(y)-1=5xy.                                           \tag{6}
+\]
+\emph{Their weights agree. If $y^2\mid F(x)$, then $y\le31$. No prime larger than $126$ divides both $F(x)$ and $F(y)$.}
+
+\pf This is the familiar descent for $\sigma_{2,2}$ pairs \cite{BVZ}. The left side is an integer multiple $kxy$. For positive integer solutions with $x\le y$, equality forces $x=y=1$ when $x=y$. Otherwise $y\ne x+1$, since $y\mid F(x)$. The other root $y'=kx-1-y=F(x)/y$ satisfies $0<y'\le x$ and decreases the sum. Descent gives $k=5$. Both variables are within a factor of five of each other. If $y^2\mid F(x)$ then $y\mid5x-1$, so $y\mid25F(x)\equiv31\bmod y$. For a common prime divisor we have $5xy\equiv-1$ and $x^3\equiv y^3\equiv1$. Cubing gives divisibility of $126$.\fin
+
+Choose a prime $p$ supplying $q$. Until Section 6 suppose $p$ is a square (that is, $p^2\parallel N$), and put $F(p)=u q$, $A=\lim\log_q p\ge1/2$. We have $p\nmid q+1$. Otherwise $p\mid u+1$, so both odd factors $q,u$ are at least $2p-1$, impossible. Nor can $p$ supply a square $x$ that supplies it. Indeed (6) would give $x\asymp p$, and $qx\le F(p)$ would give $A\ge1$. A double supply from $x$ is excluded by Lemma 2. For a single supply at least one further component is needed, so the cost is at least $5A/2$, impossible.
+
+\section{4. A square between the Euler prime and its supplier}
+
+In this section $q\mid F(p)$ and $p\mid F(x)$ for odd primes tending to infinity. Set
+\[
+              F(p)=u q,\qquad F(x)=s p,\qquad r=u+1.
+\]
+Since $p\equiv1\bmod3$, we have $3\mid u$, in particular $u\ge3$. All exclusions below hold for sufficiently large $q$.
+
+\lem{3}{If $x\mid q+1$, then $x^3\gg q$. Neither $x^2\mid q+1$ nor $p^2\mid F(x)$ is possible in this case.}
+
+\pf Multiplying $F(p)+u$ by $s^2$ and reducing modulo $x$ gives $x\mid1+s+r s^2$. Hence $x\ll u s^2\ll x^4/q$, proving the first assertion.
+
+If $x^2\mid q+1$, write $k=(q+1)/x^2\ge2$. Reduction modulo $x^2$ gives the positive integer
+\[
+             \frac{(s+2)x+1+s+r s^2}{x^2}
+                     =\frac1{\sqrt{ku}}+\frac{1+1/u}{k}+o(1).                       \tag{7}
+\]
+Indeed $s/x=(x/p)(1+o(1))$ and $u x^2/p^2=(1+o(1))/k$. The errors are uniform. If $k\ge4$ or $u\ge5$ the expression on the right stays strictly below one. Otherwise $k=2,u=3$ and its limit lies strictly between one and two. This proves the second assertion.
+
+Now suppose $p^2\mid F(x)$, and put $k=(q+1)/x$, $v=u k$ and $w=p+1+u$. Then $v x=p^2+w$. Expanding $v^2F(x)$ shows that
+\[
+                          p^2\mid w^2+vw+v^2.
+\]
+The right side exceeds $p^2$. It cannot be $2p^2$, since the norm is odd unless both variables are even, in which case it is divisible by four. But $x\ge(\sqrt3-o(1))p$, so $v/p\le1/\sqrt3+o(1)$ and $u\le v/2$. Consequently
+\[
+   \frac{w^2+vw+v^2}{p^2}\le 1+\frac{2}{\sqrt3}+\frac7{12}+o(1)<3,
+\]
+a contradiction.\fin
+
+\lem{4}{Suppose a second square $y>x$ supplies $p$. If $y\mid q+1$ then $2xy>q+1$. In particular $x$ and $y$ cannot both divide $q+1$.}
+
+\pf Suppose $2xy\le q+1$. Then $xy\le (1/6+o(1))p^2$ and $x+y+1\ge p$. Hence $x\le0.23p$ and $y\ge0.76p$ for all sufficiently large $q$. Indeed $x\le0.42p$ first, and $x(p-1-x)\le xy$ then gives the stated refinement. Since $p$ is prime, write
+\[
+             y=h+jp,\qquad h=x\ \text{or}\ -x-1,\qquad j\ge1 .
+\]
+Put $Z=j-h+rj(s+j(h+1))$. The identities $sp=F(h)$ and $y=h+jp$ give
+\[
+              p Z=y\big(rj(h+1)-p\big)+j(F(p)+u).                                   \tag{8}
+\]
+Thus $y\mid Z$, since $y\mid q+1$ and $y\ne p$.
+
+For $h=x$ the integer $Z$ is positive. For $h=-x-1$ it equals $j+x+1+rj(s-jx)<0$, because $s\le0.24x$ and $r\ge4$. Use $p(s+j(h+1))=(h+1)y+1$. In both cases, by the sign just proved,
+\[
+        |Z|\le j+\frac{rj}{p}\big((x+1)y+1\big).
+\]
+But $j\le1.32y/p$, $r\le4u/3$ and $xy\le(q+1)/2$, giving $|Z|/y\le1.32(4/3)/2+o(1)<1$. This is impossible. Finally, $xy\mid q+1$ would imply $2xy\le q+1$ by parity.\fin
+
+\clearpage
+\lem{5}{If $p^2\mid F(x)$, $x^2\mid F(y)$ and $y\mid q+1$, then $y^7\gg q^4$.}
+
+\pf Write $F(x)=s_0 p^2$ and $F(y)=t x^2$. Modulo $y$, we have $t x^2\equiv1$ and $p^2\equiv-p-r$. Thus
+\[
+       t x\equiv -a p-b,\qquad a=t s_0,\quad b=a r+t+1.
+\]
+Squaring and reducing gives $c p+d\equiv0$, with $c=2ab-a^2>0$, $d=b^2-t-a^2r$. Eliminate $p$ to obtain
+\[
+       y\mid d^2-cd+r c^2 .
+\]
+This norm is positive and is $O((ar)^4)$, since $b\ll ar$, $c\ll a^2 r$ and $|d|\ll a^2 r^2$. Finally $ar\ll y^2/q$ by the three defining factorizations. This gives the result.\fin
+
+\section{5. When both copies come from squares}
+
+Retain $A\ge1/2$ for the weight of $p$. We use upper-case letters for the limiting weights of the other vertices as specified in each case. All marked primes below tend to infinity since every step leading back to a square costs at least half the target weight.
+
+\subsection{5.1. A single square supplies both copies}
+
+Write $p\leftarrow y,y$ and give $y$ weight $B\ge A$. By Lemma 3 and Section 3, $y$ receives neither from $q$ nor from $p$. If it receives from a higher power we pay at least $7B/4+B/2$ outside $p,y$, even if one higher power supplies both copies. Then $J$ has limit at least $A+13B/4\ge17/8$.
+
+\hd{A double supply to $y$.} Suppose $y\leftarrow z,z$, with a square of weight $C\ge B$. Mark $q,p,y,z$. If $z\mid q+1$ then $C\ge4/7$ by Lemma 5. Only $z$ is unfinished, so the total cost is at least $A+B+2C\ge15/7$. Otherwise neither $q$ nor $y$ supplies $z$, the latter by Lemma 2. Nor does $p$, since $2A\ge1+C$ would force $A\ge1$ and $A+B+C\ge3$. Thus both copies come from outside, giving at least $A+B+5C/2\ge9/4$.
+
+\hd{Two squares supply $y$.} Write $y\leftarrow z,t$ with $z>t$ and weights $C\ge B$, $D\ge B/2$. Mark $q,p,y,z,t$. Then $W\ge D$ and
+\[
+      A+B+C+2D\le49/24 .
+\]
+Thus $A,B,C\le13/24$ and $D\le13/48$. Neither $p$ nor $y$ can supply $z$, since $2A-1<C$ and $2B-2A<C$. The smaller prime $t$ cannot do so either since $2D-B<C$. Also $z\ge(y-1)/2$ and $y\ge(\sqrt3-o(1))p$, so $2z^2>q+1$. An outside contribution to $z$ is necessary. Rule 2 of Section 3 gives $W\ge C/2+\min(C/2,D)\ge1/2$. The total is at least $9/4$.
+
+\subsection{5.2. Two distinct square suppliers}
+
+Write $p\leftarrow y,x$ with $y>x$, of weights $B\ge A$ and $C\ge A/2$ respectively. Neither receives from $p$. Neither receives twice from $q$ by Lemma 3. If $q$ supplies $y$, then $B+C\ge1$ and $q$ does not supply $x$ by Lemma 4. A higher supplier to $y$ already gives $A+B+C+7B/4\ge17/8$, so $y$ receives only from $q$ or squares.
+
+\hd{If $x$ supplies $y$.} We have $2C\ge A+B$ and $C\ge1/2$. Also $x$ cannot supply $y$ twice since $2C<A+2B$. By Lemma 2, $y$ cannot supply $x$ because both supply $p$. If $q$ supplies $y$, then both copies of $x$ must come from outside $q,p,x,y$, giving a total of at least $A+B+5C/2\ge9/4$.
+
+Otherwise $y\leftarrow x,z$ for a new square of weight $D\ge B/2$. Mark $q,p,x,y,z$. If $x$ receives from outside then $W\ge C/2+\min(C/2,D)\ge1/2$, giving at least $9/4$. If it does not, $z$ must supply it since $q$ supplies at most one copy. This gives $2D\ge B+C$, so $D\ge1/2$ and $W\ge\min(C,D)\ge1/2$. The total is at least $5/2$.
+
+\hd{If neither $x$ nor $q$ supplies $y$.} For two distinct new square suppliers, their weights are at least $B$ and $B/2$ in decreasing order. Marking both, the cost still outside is at least $\min(C,B/2)$. Thus the total is at least $A+5B/2+C+\min(C,B/2)\ge9/4$.
+
+For a double supply $y\leftarrow z,z$ from a new square of weight $D\ge B$, mark $q,p,x,y,z$. We have $W\ge C$, so $A+B+2C+D\le49/24$. Thus $A\le13/24$ and $C\le13/48$. Neither $p$ nor $x$ can supply $z$ because $2A-1<D$ and $2C-A<D$. Nor can $y$ by Lemma 2. As $y\ge(p-1)/2$ and $z\ge(\sqrt3-o(1))y$, we have $2z^2>q+1$. An outside contribution to $z$ gives $W\ge D/2+\min(D/2,C)\ge1/2$. Again the total is at least $9/4$.
+
+\hd{If $q$ supplies $y$ and $x$ does not.} Write $y\leftarrow q,z$ with a new square $z$ of weight $D\ge B/2$. Mark $q,p,x,y,z$, so $W\ge\min(C,D)$. If $C\le D$ the cost is at least
+\[
+               A+B+2C+D\ge A+\tfrac32(B+C)+\tfrac12 C\ge17/8.
+\]
+Hence $D<C$. From $B+C\ge1$ and $A+B+C+2D\le49/24$ we have $B\le13/24$, $C\ge11/24$, $D\le13/48$. Now $x$ receives nothing from $q,p$ or $z$, the last by $2D-B<C$. The square $y$ cannot supply $x$ twice since $2B-A<2C$. Consequently $W\ge C$ by Rule 1 since $D\ge C/2$. The total is at least $1/2+1+1/4+11/24>49/24$.
+
+\section{6. Higher powers}
+
+If $q$ comes from a higher power $r^e$, then $e\log_q r$ has lower limit at least one. For $e\ge6$ the cost has lower limit at least $13/6$. If $e=4$ and $r\nmid q+1$, the odd part $(q+1)/2$ divides the product of the remaining components, so the cost is at least $7/4+1/2$. If $e=4$ and $r\mid q+1$, then $\sigma(r^4)/q\equiv-1\bmod r$. Hence $q\ll r^3$ and the cost is at least $7/3$.
+
+We return to $q\leftarrow p$, with $p$ a square of weight $A\ge1/2$. If both copies of $p$ come from higher powers, they cost at least $7(2A)/4$, giving $9A/2\ge9/4$ with $p$ included. It remains to consider
+\[
+              p\leftarrow x,r,\qquad e_x=2,\quad e_r=e\ge4.
+\]
+Let $B$ be the weight of $x$, $L$ the limiting logarithm of $r^e$, and $W$ the limiting cost outside $q,p,x,r$. Then $B\ge A/2$ and $L\ge A$.
+
+The higher power cannot also supply $x$. This would give $L\ge A+B$ and a total at least $11(A+B)/4\ge33/16$. Nor can $p$ supply $x$, by Lemma 2 and the argument at the end of Section 3. If $x\nmid q+1$ then $W\ge B$ by capacity. If $x\mid q+1$, Lemma 3 gives $B\ge1/3$ and $W\ge B/2$. In either case $B+W\ge1/2$. Thus $e\ge6$ would give at least $A+13L/6+1/2\ge25/12$.
+
+Write $e=4$, $R=L/4\ge1/8$, $v=v_r(q+1)\in\{0,\ldots,4\}$. In particular $r\to\infty$. Put
+\[
+                     t=\frac{\sigma(r^4)}p,\qquad u=\frac{F(p)}q .
+\]
+Two implications will be useful.
+\[
+              v>0\ \Longrightarrow\ R\ge1/7,\qquad
+              v\ge3\ \Longrightarrow\ R\ge1/6 .                                  \tag{9}
+\]
+
+Indeed multiply $F(p)+u$ by $t^2(r-1)^2$. As $pt(r-1)=r^5-1$, we obtain
+\[
+                  r^v\mid 1-(r-1)t+(1+u)t^2(r-1)^2=:K.
+\]
+Here $u t^2\ll r^8/q$. If $v>0$, reduction modulo $r$ gives $r\mid 1+t+(1+u)t^2$, so $q\ll r^7$. If $v\ge3$ write $K=m r^3$ with $m\ge1$. Reduction modulo $r-1$ gives $m\equiv1\bmod(r-1)$. For $m>1$ this yields $r^4\le K\ll r^{10}/q$. For $m=1$, divide $K-1=r^3-1$ by $r-1$ to get $t\equiv-3\bmod(r-1)$. Thus $t\gg r$ and $p\ll r^3$, again giving $q\ll r^6$. This proves (9).
+
+For $v\ge3$ the cost is at least $A+7/6+1/2\ge13/6$. For $v=0$ let $i$ be $1$ if $x\mid q+1$ and $0$ otherwise. The odd part of $q+1$ outside $x$ divides the remaining components, by Lemma 3. At finite $q$ this gives the following bound, with the factor two retained:
+\[
+ \prod_{s\mid M}s^{3e_s-5}\ge
+          p x r^7\sqrt{\frac{q+1}{2x^i}}
+          \gg q^{1/2+7/8+1/2}x^{1-i/2}\gg q^{49/24}.
+\]
+Indeed $x\gg q^{1/4}$ when $i=0$ and $x\gg q^{1/3}$ when $i=1$. This contradicts the choice of the sequence even at equality.
+
+It remains to take $1\le v\le2$, so $R\ge1/7$. If $x\nmid q+1$ then $2W\ge1-vR$ by the odd part of $q+1$. The total is at least $A+B+1/2+6R\ge5/4+6/7$.
+
+Suppose $x\mid q+1$. The outside components already have to supply one $x$. At least two copies of $r$ are still needed outside $q+1$.
+\begin{itemize}
+\item If $p$ supplies one, then $2A\ge1+R$. With $B+W\ge1/2$ the cost is at least $1+15R/2\ge29/14$.
+\item If the outside components supply one, then $2W\ge B+R$. Again the cost is at least $1+15R/2$ since $B\ge1/3$.
+\item Otherwise $x$ supplies at least two, so $2B\ge A+2R$. The total is at least $A+7R+3B/2\ge7/8+17/14$.
+\end{itemize}
+All three exceed $49/24$. This proves (2) and the theorem.\fin
+
+\section{7. Verification and an application}
+
+\hd{Explicit form of (1).} Sections 1--6 prove existence of the absolute constant. The accompanying Lean~4 formalization of \texttt{RadicalThreshold.radical\_bound} works at finite $N$ throughout, using $\lfloor\log_2 n\rfloor$ with explicit rounding terms in place of subsequential limits. In the case $v_q(N)=1$ its key estimate is
+\[
+     q^{49}< 2^{100049}\biggl(\prod_{p\mid M}p^{3e_p-5}\biggr)^{24}.
+\]
+The remaining cases satisfy $\Ra(N)^2\le 8N$, giving (1) with the same constant $C = 2^{100049}$. The Lean statement uses only Mathlib's \nolinkurl{UniqueFactorizationMonoid.radical} and the \texttt{Nat.Perfect} predicate on $N$. Built under Lean~4 (\texttt{v4.34.1}) against a pinned Mathlib commit, the formalization spans $19$ modules ($310$ source lemma and theorem statements). The axiom audit checks all $673$ kernel declarations across these modules (including $596$ theorem-kind constants), rejects \texttt{unsafe} and \texttt{partial} declarations, and permits only propositional extensionality (\texttt{propext}), classical choice (\texttt{Classical.choice}), and the quotient axiom (\texttt{Quot.sound}), with zero \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or custom axioms. All $19$ modules are replayed by \texttt{leanchecker} using the Lean kernel.
+
+\hd{Conditional consequence.} For a fixed squarefree homogeneous $f\in\mathbb Z[X,Y]$ of degree five and coprime integers $a,b$ with $f(a,b)\ne0$, put $H=\max(|a|,|b|)$. Under the rational $abc$ conjecture, Klurman \cite[Theorem 2.3]{K} gives $\Ra(|f(a,b)|)\gg_{f,\epsilon} H^{3-\epsilon}$. If $|f(a,b)|$ is perfect then (1) gives $\Ra(|f(a,b)|)\ll_f H^{365/122}$. Taking $0<\epsilon<1/122$ bounds $H$. For coprime inputs, the argument in Klurman \cite[Proposition 2.6]{K} (whose printed statement omits the coprimality hypothesis required by Theorem~2.3) needs $d\beta<d-2$ for degree $d$ and radical exponent $\beta$; the least such integer degree drops from $6$ for $\beta=9/14$ to $5$ for $\beta=73/122$. This corollary is outside the Lean proof.
+
+\section*{Provenance and AI Disclosure}
+
+Bradley Arthur Taylor selected the research problem and threshold target, directed the investigation, reviewed the mathematical proofs, exposition, and literature citations, audited the Lean~4 formalization, and takes full responsibility for the mathematical correctness of this work. Large-language-model AI research and coding assistants were used extensively to explore proof strategies, organize the case analysis, formalize the Lean~4 modules, and assist in drafting and editing the manuscript. The unconditional main theorem \texttt{RadicalThreshold.radical\_bound} ($\Ra(N)^{122}\le 2^{100049} N^{73}$ for every \texttt{Nat.Perfect N}) is type-checked by the Lean~4 (\texttt{v4.34.1}) kernel across all $19$ modules and verified by \texttt{leanchecker} and \texttt{AxiomAudit.lean}; the conditional quintic corollary in Section~7 is outside the Lean formalization.
+
+\section*{Data and Code Availability}
+
+The standalone Lean~4 formalization ($19$ modules, \texttt{AxiomAudit.lean}, \texttt{SHA256SUMS}, pinned \texttt{lean-toolchain} and \texttt{lakefile.toml}), verification script, and LaTeX source are publicly available at \url{https://github.com/batchatco/opn-radical-threshold}.
+
+\begin{thebibliography}{9}\small
+\bibitem{AK}
+P. Acquaah and S. Konyagin.
+\href{https://doi.org/10.1142/S1793042112500935}{On prime factors of odd perfect numbers}.
+\emph{International Journal of Number Theory} 8 (2012), 1537--1540.
+\bibitem{BVZ}
+S. Bibby, P. Vyncke and J. Zelinsky.
+\href{https://math.colgate.edu/~integers/v115/v115.pdf}{On the third largest prime divisor of an odd perfect number}.
+\emph{Integers} 21 (2021), A115.
+\bibitem{K}
+O. Klurman.
+\href{https://doi.org/10.1142/S1793042116500378}{Radical of perfect numbers and perfect numbers among polynomial values}.
+\emph{International Journal of Number Theory} 12 (2016), 585--591.
+\bibitem{LP}
+F. Luca and C. Pomerance.
+\href{https://nyjm.albany.edu/j/2010/16-3.html}{On the radical of a perfect number}.
+\emph{New York Journal of Mathematics} 16 (2010), 23--30.
+\end{thebibliography}
+
+\end{document}

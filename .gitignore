@@ -1,0 +1,22 @@
+# Lean / Lake build outputs
+.lake/
+*.olean
+*.ilean
+*.c
+*.o
+
+# LaTeX auxiliary files
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+paper/*.toc
+
+# OS / editor noise
+.DS_Store
+*~
+*.swp

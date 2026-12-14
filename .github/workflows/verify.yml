@@ -1,0 +1,36 @@
+name: Verify Lean 4 Proofs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-lean:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verify Lean source checksums
+        run: (cd lean && sha256sum -c SHA256SUMS)
+
+      - name: Install elan and pinned Lean toolchain
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '[:space:]' < lean-toolchain)"
+
+      - name: Fetch the imported Mathlib modules and their dependencies
+        run: |
+          mapfile -t imports < <(awk '$1 == "import" && $2 ~ /^Mathlib\./ {print $2}' lean/*.lean | sort -u)
+          lake exe cache get "${imports[@]}"
+
+      - name: Build, run AxiomAudit, and replay all 19 modules with leanchecker
+        run: bash scripts/verify_lean.sh

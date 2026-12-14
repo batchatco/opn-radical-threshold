@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this formalization or preprint, please cite it as below."
+title: "A radical bound below three fifths for perfect numbers"
+type: software
+authors:
+  - family-names: Taylor
+    given-names: Bradley Arthur
+    orcid: "https://orcid.org/0009-0006-5164-4676"
+date-released: "2026-12-13"
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/batchatco/opn-radical-threshold"
+keywords:
+  - Lean 4
+  - formal verification
+  - number theory
+  - perfect numbers
+  - odd perfect numbers
+  - radical

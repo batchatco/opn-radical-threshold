@@ -1,0 +1,35 @@
+name = "opn_radical_threshold"
+version = "1.0.0"
+defaultTargets = ["RadicalThreshold"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "d13f23b723b8a846827a245b89c10fc7d3f11612"
+
+[[lean_lib]]
+name = "RadicalThreshold"
+srcDir = "lean"
+roots = ["RadicalThreshold"]
+globs = [
+  "ComponentCore",
+  "SquareResidues",
+  "RFWeight",
+  "RFQuadratic",
+  "RFLifts",
+  "RFTwin",
+  "RFChain",
+  "RFQuartic",
+  "RFCore",
+  "RFCut",
+  "RFBalance",
+  "RFPairs",
+  "RFRoot",
+  "RFMixed",
+  "RFTrace",
+  "RFDouble",
+  "RFTwo",
+  "RFRemaining",
+  "RadicalThreshold"
+]
+moreLeanArgs = ["-DwarningAsError=true"]
